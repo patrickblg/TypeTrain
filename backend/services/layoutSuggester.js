@@ -12,8 +12,8 @@ const REACH = { Little: 1.5, Ring: 1.8, Middle: 2.2, Index: 2.2, Thumb: 3 };
 const HAND_SPLIT_X = [7.0, 6.5, 6.75, 7.25];
 
 const FINGER_ORDER = {
-  L: ['lLittle', 'lRing', 'lMiddle', 'lIndex'],
-  R: ['rIndex', 'rMiddle', 'rRing', 'rLittle']
+  L: ['LLittle', 'LRing', 'LMiddle', 'LIndex'],
+  R: ['RIndex', 'RMiddle', 'RRing', 'RLittle']
 };
 
 // ---------- Keys ----------
@@ -22,9 +22,6 @@ const KEYS = DE_QWERTZ_KEYS.filter(key => key.zone === 'main'); // numpad is ign
 const TOTAL_FREQ = KEYS.reduce((sum, key) => sum + key.freq, 0);
 
 // ---------- Helpers ----------
-function toEnabledIds(fingersObj) {
-  return FINGER_META.filter(f => fingersObj[f.prop]).map(f => f.id);
-}
 
 // fixed homes for over 3 fingers per hand
 function useFixedHomes(fingers) {
@@ -242,4 +239,4 @@ function homesFor(mapping, enabledIds) {
   return { homes: roundHomes(homes), homeMode: fixed ? 'fixed' : 'floating' };
 }
 
-module.exports = { suggestLayout, homesFor, toEnabledIds };
+module.exports = { suggestLayout, homesFor };

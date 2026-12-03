@@ -29,6 +29,9 @@ app.use('/users', usersRouter);
 
 const database = require('./database');
 const {all} = require("express/lib/application");
+const { DE_QWERTZ_KEYS, FINGER_META } = require('./data/keyboardLayout');
+const { suggestLayout, homesFor } = require('./services/layoutSuggester');
+const { generateLevel } = require('./services/levelGenerator');
 
 //TODO Where to do the process of a "Game" counting, just using one Char, checking etc ?
 
@@ -163,9 +166,10 @@ const getAllAttemptByLevel = (params) => {
   })
 }
 
-const createAttempt = (data) => {
+const createAttempt = async (data) => {
+  const { levelString, mode } = await buildLevelText(data.levelID, data.userID);
   return new Promise((resolve, reject) => {
-    database.run('INSERT INTO attempts (levelID, userID, startTimeDateStamp) VALUES (?, ?, ?)', [data.levelID, data.userID, Date.now()],
+    database.run('INSERT INTO attempts (levelID, userID, levelString, startTimeDateStamp) VALUES (?, ?, ?, ?)', [data.levelID, data.userID, levelString, Date.now()],
         function(err) {
           if (err) {
             if (err.code === 'SQLITE_CONSTRAINT') {
@@ -174,7 +178,7 @@ const createAttempt = (data) => {
               reject(err);
             }
           } else {
-            resolve(this.lastID);      }
+            resolve({ attemptID: this.lastID, levelString, mode });      }
         });
   })
 }
@@ -205,7 +209,7 @@ const deleteAttempt = (attemptID) => {
 const finishAttempt = async (attemptID) => {
   const result = new Promise((resolve, reject) => {
     database.get(
-        'SELECT a.nMistakes, l.levelString, a.startTimeDateStamp FROM attempts a JOIN levels l ON a.levelID = l.levelID WHERE a.attemptID = ? ', [attemptID], (err, row) => {
+        'SELECT a.nMistakes,  COALESCE(NULLIF(a.levelString, \'\'), l.levelString) AS levelString, a.startTimeDateStamp FROM attempts a JOIN levels l ON a.levelID = l.levelID WHERE a.attemptID = ? ', [attemptID], (err, row) => {
       if (err) {
       reject(err);
     } else if (!row) {
@@ -221,7 +225,7 @@ const finishAttempt = async (attemptID) => {
   if (nCharacters === 0) {
     throw new Error("Level string is empty");
   }
-  const percentCorrect = (100 / nCharacters)* (nCharacters - nMistakes);
+  const percentCorrect = Math.max(0,(100 / nCharacters)* (nCharacters - nMistakes));
   let isCompleted = false;
   let stars = 0;
   if(percentCorrect >= 70) {
@@ -500,10 +504,10 @@ app.get('/api/users/:userID/levels/:levelID/attempts',  async (req, res) => {
  */
 app.post('/api/attempt', async (req, res) => {
   try {
-    const newAttemptID = await createAttempt(req.body);
-    res.status(201).json({ newAttemptID: newAttemptID });
+    const { attemptID, levelString, mode } = await createAttempt(req.body);
+    res.status(201).json({ newAttemptID: attemptID, levelString, mode  });
   } catch (err) {
-    res.status(500).json({ error: "Could not create attempt" });
+    res.status(err.statusCode || 500).json({ error: err.message ||"Could not create attempt" });
   }
 });
 
@@ -684,8 +688,6 @@ app.patch('/api/isTimer/:userID', async (req, res) => {
 });
 
 // ------------ keyboard -------------
-const { DE_QWERTZ_KEYS, FINGER_META } = require('./data/keyboardLayout');
-const { suggestLayout, homesFor, toEnabledIds } = require('./services/layoutSuggester');
 
 const MAIN_KEY_IDS = DE_QWERTZ_KEYS.filter(k => k.zone === 'main').map(k => k.keyId);
 
@@ -742,6 +744,38 @@ async function getManualMapping(userId) {
     if (entry.source === 'manual') manual[keyId] = entry.fingerId;
   }
   return manual;
+}
+
+function httpError(statusCode, message) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  return err;
+}
+
+async function buildLevelText(levelID, userID) {
+  const level = await dbGet('SELECT levelString, isDynamic, mode FROM levels WHERE levelID = ?', [levelID]);
+  if (!level) throw httpError(404, 'Level not found');
+  if (!level.isDynamic) return { levelString: level.levelString, mode: level.mode };
+
+  const user = await getUser(userID);
+  if (!user) throw httpError(404, 'User not found');
+
+  const enabledIds = getFingers(user);
+  if (enabledIds.length === 0) throw httpError(400, 'No fingers enabled');
+
+  const saved = await getMapping(userID);
+  const fingerOfKey = {};
+  const manual = {};
+  for (const [keyId, entry] of Object.entries(saved)) {
+    if (!enabledIds.includes(entry.fingerId)) continue;
+    fingerOfKey[keyId] = entry.fingerId;
+    if (entry.source === 'manual') manual[keyId] = entry.fingerId;
+  }
+
+  const isComplete = MAIN_KEY_IDS.every(keyId => fingerOfKey[keyId]);
+  const mapping = isComplete ? fingerOfKey : suggestLayout(enabledIds, manual).mapping;
+
+  return { levelString: generateLevel(levelID, mapping, enabledIds), mode: level.mode };
 }
 
 let mappingQueue = Promise.resolve();
