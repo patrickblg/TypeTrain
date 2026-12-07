@@ -73,9 +73,10 @@ export class Protocol implements OnInit {
     return `${day}.${month}.${d.getFullYear()}`;
   }
 
-  private formatDuration(seconds: number): string {
-    if (seconds == null) return '0:00 min';
-    const mins = Math.floor(seconds / 60);
+  private formatDuration(milliseconds: number): string {
+    if (milliseconds == null) return '0:00 min';
+    const seconds = Math.floor(milliseconds / 1000);
+    const mins = Math.floor(seconds/60);
     const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
     return `${mins}:${secs} min`;
   }
