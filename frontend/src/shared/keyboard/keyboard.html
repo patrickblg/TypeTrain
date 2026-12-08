@@ -1,0 +1,91 @@
+<div class="w-full max-w-4xl mx-auto flex flex-col gap-3 select-none">
+
+  <!-- Banner indiciu deget + tasta curentă -->
+  @if (showHintBanner()) {
+    <div class="bg-white border border-gray-200 rounded-lg px-4 py-2.5 flex items-center gap-2.5 min-h-[48px]">
+      @if (target(); as t) {
+        <span class="text-sm font-semibold text-[#1F2937]">
+          @if (targetFinger(); as finger) {
+            {{ t.needsShift ? 'Shift + ' : '' }}{{ finger.labelDe }}:
+          } @else {
+            Nächste Taste:
+          }
+        </span>
+
+        <span
+          class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md text-sm font-bold text-[#111827] shadow-xs"
+          [style.backgroundColor]="targetFinger()?.bgColor ?? '#E5E8F5'">
+          {{ t.displayLabel }}
+        </span>
+      } @else {
+        <span class="text-sm text-gray-400">Bereit zum Tippen</span>
+      }
+    </div>
+  }
+
+  <!-- Card Tastatură: Main (DE-QWERTZ) + Numpad -->
+  <div class="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 shadow-xs overflow-x-auto">
+    <div class="min-w-[740px] flex gap-4 items-stretch">
+
+      <!-- Bloc principal: 5 rânduri a câte 60 de coloane -->
+      <div class="flex-1 flex flex-col gap-1.5">
+        @for (row of mainRows; track $index) {
+          <div class="grid grid-cols-[repeat(60,minmax(0,1fr))] gap-1.5">
+            @for (key of row; track key.keyId + (key.isEnterTop ? '-top' : '')) {
+              <button
+                type="button"
+                (click)="onKeyClick(key.keyId)"
+                [disabled]="!interactive()"
+                [style.gridColumn]="'span ' + key.span + ' / span ' + key.span"
+                [style.backgroundColor]="getKeyBgColor(key.keyId)"
+                class="relative h-10 sm:h-11 rounded-md text-[#111827] font-semibold flex flex-col items-center justify-center transition-all duration-100"
+                [class.cursor-pointer]="interactive()"
+                [class.cursor-default]="!interactive()"
+                [class.ring-3]="isKeyActive(key.keyId) || errorKeyId() === key.keyId"
+                [class.ring-[#111827]]="isKeyActive(key.keyId) && errorKeyId() !== key.keyId"
+                [class.ring-red-300]="errorKeyId() === key.keyId"
+                [class.text-white]="errorKeyId() === key.keyId"
+                [class.scale-105]="isKeyActive(key.keyId)"
+                [class.z-10]="isKeyActive(key.keyId) || errorKeyId() === key.keyId"
+                [class.shadow-md]="isKeyActive(key.keyId)">
+
+                @if (key.shiftLabel) {
+                  <span class="text-[10px] leading-none opacity-80 self-start pl-1.5">
+                    {{ key.shiftLabel }}
+                  </span>
+                  <span class="text-xs leading-tight">
+                    {{ key.label }}
+                  </span>
+                } @else {
+                  <span [class]="key.label.length > 2 ? 'text-[10px] sm:text-[11px]' : 'text-xs sm:text-sm'">
+                    {{ key.label }}
+                  </span>
+                }
+
+                <!-- Liniuța tactilă pentru home keys (ex. F și J) -->
+                @if (isHomeKey(key.keyId)) {
+                  <span class="absolute bottom-1.5 w-3.5 h-[2px] rounded-full bg-[#111827]/75"></span>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Numpad: grid 4×5 -->
+      <div class="w-[180px] shrink-0 grid grid-cols-4 grid-rows-5 gap-1.5">
+        @for (key of numpadKeys; track key.keyId) {
+          <div
+            [style.backgroundColor]="key.bgColor"
+            [style.gridColumn]="key.colSpan ? 'span ' + key.colSpan + ' / span ' + key.colSpan : null"
+            [style.gridRow]="key.rowSpan ? 'span ' + key.rowSpan + ' / span ' + key.rowSpan : null"
+            class="rounded-md text-[#111827] text-xs font-semibold flex items-center justify-center">
+            {{ key.label }}
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,11 +1,13 @@
 import {Component, inject, signal} from '@angular/core';
 import {UserService} from '../../core/service/user-service';
 import {Router, RouterLink} from '@angular/router';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
   selector: 'app-navbar',
   imports: [
-    RouterLink
+    RouterLink,
+    MatIcon
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',

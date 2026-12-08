@@ -66,4 +66,31 @@ export class LevelPlayService {
       })
     );
   }
+  getTextSize(userId: number): Observable<number> {
+    return this.http
+      .get<{ textSize: { textSize: number }[] | number }>(`${this.apiUrl}/textSize/${userId}`)
+      .pipe(
+        map((res) =>
+          Array.isArray(res.textSize)
+            ? (res.textSize[0]?.textSize ?? 100)
+            : (res.textSize ?? 100)
+        )
+      );
+  }
+  getIsAudio(userId: number): Observable<boolean> {
+    return this.http
+      .get<{ isAudio: number }>(`${this.apiUrl}/isAudio/${userId}`)
+      .pipe(map((res) => res.isAudio === 1));
+  }
+  setIsAudio(userId: number, enabled: boolean): Observable<unknown> {
+    return this.http.patch(`${this.apiUrl}/isAudio/${userId}`, {
+      isOnAudio: enabled ? 1 : 0,
+    });
+  }
+
+  getIsTimer(userId: number): Observable<boolean> {
+    return this.http
+      .get<{ isTimer: number }>(`${this.apiUrl}/isTimer/${userId}`)
+      .pipe(map((res) => res.isTimer === 1));
+  }
 }
