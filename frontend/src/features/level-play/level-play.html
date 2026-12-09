@@ -21,7 +21,9 @@
           (click)="toggleAudio()"
           (keydown.space)="$event.preventDefault()"
           class="bg-white hover:bg-gray-50 border border-gray-200 text-[#1F2937] text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-2">
-          <span aria-hidden="true">{{ isAudioOn() ? '🔊' : '🔇' }}</span>
+          <mat-icon>
+            {{isAudioOn() ? 'volume_up' : 'volume_off'}}
+          </mat-icon>
           <span>Sprachausgabe: {{ isAudioOn() ? 'AN' : 'AUS' }}</span>
         </button>
 
@@ -29,8 +31,8 @@
           type="button"
           (click)="abortLevel()"
           (keydown.space)="$event.preventDefault()"
-          class="bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 text-[#1F2937] hover:text-red-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer">
-          Abbrechen
+          class="bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 text-[#1F2937] hover:text-red-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+          <mat-icon>power_settings_new</mat-icon>Abbrechen
         </button>
       </div>
     </div>

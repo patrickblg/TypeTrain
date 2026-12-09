@@ -9,9 +9,12 @@
     </a>
 
     @if (userName()) {
-      <span class="text-2xl sm:text-3xl font-normal text-[#16425B]">
+      <div class="flex items-center gap-2">
+        <mat-icon>account_box</mat-icon>
+        <span class="text-2xl sm:text-3xl font-normal text-[#16425B]">
         {{ userName() }}
       </span>
+      </div>
     }
   </div>
 
@@ -19,36 +22,35 @@
   <div class="flex items-center gap-3">
     <button
       type="button"
-      routerLink="/settings"
-      routerLinkActive="ring-2 ring-blue-400"
-      class="bg-[#F4F5F7] hover:bg-white text-[#333333] text-sm font-medium px-5 py-3.5 rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.14)] transition-colors cursor-pointer">
-      Einstellungen
+      (click) = "onSettings()"
+      class="bg-[#F4F5F7] hover:bg-white text-[#333333] text-sm font-medium px-5 py-3.5 rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.14)] transition-colors cursor-pointer flex items-center text-center gap-1">
+      <mat-icon>settings</mat-icon>
+      <span>Einstellungen</span>
     </button>
 
     <button
       type="button"
-      routerLink="/protocol"
-      routerLinkActive="ring-2 ring-blue-400"
-      class="bg-[#F4F5F7] hover:bg-white text-[#333333] text-sm font-medium px-5 py-3.5 rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.14)] transition-colors cursor-pointer">
-      Protokoll
+      (click)="navigateProtocol()"
+      class="bg-[#F4F5F7] hover:bg-white text-[#333333] text-sm font-medium px-5 py-3.5 rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.14)] transition-colors cursor-pointer flex items-center gap-1">
+      <mat-icon>
+        {{isProtocolActive()? 'home': 'history'}}
+      </mat-icon>
+      <span>{{ isProtocolActive() ? 'Startseite' : 'Protokoll' }}</span>
     </button>
   </div>
 
   <!-- Dreapta: Sprachausgabe & Logout -->
   <div class="flex items-center gap-3">
-    <button
-      type="button"
-      (click)="toggleAudio()"
-      class="bg-[#F4F5F7] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer">
-      <mat-icon>cloud_upload</mat-icon>
-      <span>Dokument einfügen</span>
-    </button>
+    <div class="flex items-center gap-1">
+      <label for="files" class="bg-[#F4F5F7] hover:bg-white text-[#333333] text-sm font-medium px-5 py-3.5 rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.14)] transition-colors cursor-pointer flex items-center gap-1"> <mat-icon>attach_file</mat-icon>Dokument wählen</label>
+      <input id="files" style="display:none;" type="file">
+    </div>
 
     <button
       type="button"
-      (click)="logout()"
+      (click)="onAuthButtonClick()"
       class="bg-[#F4F5F7] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-lg shadow-xs transition-colors cursor-pointer">
-      Logout
+      {{ isLoggedIn() ? 'Logout' : 'Login' }}
     </button>
   </div>
 

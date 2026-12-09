@@ -5,11 +5,17 @@ import {Protocol} from '../features/protocol/protocol';
 import {LevelOverview} from '../features/level-overview/level-overview';
 import {NotFound} from '../shared/not-found/not-found';
 import {LevelPlay} from '../features/level-play/level-play';
+import {Settings} from '../features/settings/settings';
 export const routes: Routes = [
 
   {
     path: 'login',
     component: Login
+  },
+  {
+    path: 'settings',
+    component: Settings,
+    canActivate: [authGuard],
   },
   {
     path: 'level/:id',
