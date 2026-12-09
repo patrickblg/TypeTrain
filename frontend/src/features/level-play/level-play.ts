@@ -7,6 +7,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {catchError, forkJoin, of} from 'rxjs';
 import {resolveCharTarget} from '../../core/data/de-qwertz-layout';
 import {Keyboard} from '../../shared/keyboard/keyboard';
+import {MatIcon} from '@angular/material/icon';
 
 
 const SPOKEN_CHAR_DE: Record<string, string> = {
@@ -54,7 +55,8 @@ const IGNORED_KEYS = new Set([
 @Component({
   selector: 'app-level-play',
   imports: [
-    Keyboard
+    Keyboard,
+    MatIcon
   ],
   templateUrl: './level-play.html',
   styleUrl: './level-play.css',

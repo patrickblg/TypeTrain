@@ -18,13 +18,13 @@ export interface KeyMappingEntry {
 export interface KeyboardApiResponse {
   mapping: Record<string, KeyMappingEntry>;
   isComplete: boolean;
-  homes: Partial<Record<string, FingerId>>;
+  homes: Record<string, string> | null;
   homeMode: string | null;
 }
 
 export interface KeyboardSuggestionResponse {
   mapping: Record<string, FingerId>;
-  homes: Partial<Record<FingerId, string>>;
+  homes: Record<string, string>;
   homeMode: string;
 }
 

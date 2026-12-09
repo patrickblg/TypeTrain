@@ -1,0 +1,197 @@
+<div class="min-h-[calc(100vh-76px)] bg-[#FAFAFA] py-8 px-4 sm:px-8">
+  <div class="max-w-5xl mx-auto flex flex-col gap-5">
+
+    <!-- Header pagină + feedback salvare -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="flex items-center justify-center w-full">
+        <h1 class="text-4xl font-semibold text-[#1F2937]">Einstellungen</h1>
+      </div>
+
+      @if (statusMessage()) {
+        <div class="bg-[#E4ECFA] text-[#16425B] text-xs font-medium px-3.5 py-2 rounded-lg">
+          {{ statusMessage() }}
+        </div>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-5 py-4">
+        {{ errorMessage() }}
+      </div>
+    } @else if (isLoading()) {
+      <div class="bg-white border border-gray-200 rounded-lg py-16 text-center text-sm text-gray-500">
+        Einstellungen werden geladen...
+      </div>
+    } @else {
+
+      <!-- Card 1: Setări generale (Schriftgröße, Sprachausgabe, Timer) -->
+      <div class="bg-white border border-gray-200 rounded-lg p-6 flex flex-col gap-6">
+        <h2 class="text-base font-semibold text-[#1F2937]">Allgemein</h2>
+
+        <!-- Schriftgröße -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="textSizeSlider" class="text-sm font-medium text-[#1F2937]">
+              Schriftgröße
+            </label>
+            <span class="text-sm font-semibold text-[#16425B]">{{ textSize() }}%</span>
+          </div>
+
+          <input
+            id="textSizeSlider"
+            type="range"
+            min="80"
+            max="300"
+            step="10"
+            [value]="textSize()"
+            (input)="onTextSizeInput($event)"
+            (change)="onTextSizeCommit($event)"
+            class="w-full accent-[#60A5FA] cursor-pointer" />
+
+          <div class="bg-[#FAFAFA] border border-gray-100 rounded-md px-4 py-3 text-center overflow-hidden">
+            <span class="text-[#1F2937] font-mono" [style.fontSize.%]="textSize()">
+              Hallo Tipp-Trainer!
+            </span>
+          </div>
+        </div>
+
+        <hr class="border-gray-100" />
+
+        <!-- Toggle Timer -->
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-[#1F2937]">Timer während der Übung anzeigen</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            [attr.aria-checked]="isTimerOn()"
+            (click)="toggleTimer()"
+            class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer"
+            [class]="isTimerOn() ? 'bg-[#60A5FA]' : 'bg-gray-300'">
+            <span
+              class="inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform mt-0.5"
+              [class]="isTimerOn() ? 'translate-x-5.5' : 'translate-x-0.5'">
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Aktive Finger -->
+      <div class="bg-white border border-gray-200 rounded-lg p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-center">
+          <h2 class="text-xl font-semibold text-[#1F2937]">Aktive Finger</h2>
+        </div>
+
+        <div class="flex flex-col gap-6">
+          <!-- Linke Hand -->
+          <div class="flex flex-col gap-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Linke Hand</h3>
+            <div class="flex flex-row justify-between gap-2">
+              @for (finger of leftHandFingers; track finger.id) {
+                <button
+                  type="button"
+                  (click)="toggleFinger(finger.id)"
+                  class="px-3 py-2 rounded-lg text-xl font-semibold border transition-all cursor-pointer flex items-center gap-2"
+                  [class]="isFingerEnabled(finger.id)
+                    ? 'border-[#1F2937] bg-white text-[#111827] shadow-xs'
+                    : 'border-gray-200 bg-gray-50 text-gray-400 opacity-70'">
+                  <span
+                    class="w-3 h-3 rounded-full shrink-0"
+                    [style.backgroundColor]="isFingerEnabled(finger.id) ? finger.bgColor : '#D1D5DB'">
+                  </span>
+                  <span>{{ finger.labelDe.replace('Linker ', '') }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Rechte Hand -->
+          <div class="flex flex-col gap-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Rechte Hand</h3>
+            <div class="flex flex-row justify-between gap-2">
+              @for (finger of rightHandFingers; track finger.id) {
+                <button
+                  type="button"
+                  (click)="toggleFinger(finger.id)"
+                  class="px-3 py-2 rounded-lg text-xl font-semibold border transition-all cursor-pointer flex items-center gap-2"
+                  [class]="isFingerEnabled(finger.id)
+                    ? 'border-[#1F2937] bg-white text-[#111827] shadow-xs'
+                    : 'border-gray-200 bg-gray-50 text-gray-400 opacity-70'">
+                  <span
+                    class="w-3 h-3 rounded-full shrink-0"
+                    [style.backgroundColor]="isFingerEnabled(finger.id) ? finger.bgColor : '#D1D5DB'">
+                  </span>
+                  <span>{{ finger.labelDe.replace('Rechter ', '') }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Tastaturbelegung (interactiv) -->
+      <div class="bg-white border border-gray-200 rounded-lg p-6 flex flex-col gap-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-base font-semibold text-[#1F2937]">Tastaturbelegung anpassen</h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              (click)="resetKeyboardSuggestion()"
+              class="bg-[#F4F5F7] hover:bg-gray-200 text-[#1F2937] text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+              <mat-icon>undo</mat-icon> Vorschlag zurücksetzen
+            </button>
+            <button
+              type="button"
+              (click)="saveKeyboard()"
+              [disabled]="isSavingKeyboard()"
+              class="bg-[#93C5FD] hover:bg-blue-400 disabled:opacity-60 text-black text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+              <mat-icon>check</mat-icon>
+              {{ isSavingKeyboard() ? 'Speichert...' : 'Belegung speichern' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector pensulă (deget activ pentru editare) -->
+        <div class="grid grid-cols-5 items-center gap-2">
+          @for (finger of brushOptions(); track finger.id) {
+            <button
+              type="button"
+              (click)="selectBrushFinger(finger.id)"
+              class="px-3 py-1.5 rounded-md text-m font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+              [style.backgroundColor]="selectedBrushFinger() === finger.id ? finger.bgColor : '#F4F5F7'"
+              [class]="selectedBrushFinger() === finger.id
+                ? 'text-[#111827] ring-2 ring-[#111827]'
+                : 'text-[#1F2937] hover:bg-gray-200'">
+              @if (selectedBrushFinger() !== finger.id) {
+                <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="finger.bgColor"></span>
+              }
+              <span>{{ finger.labelDe }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="h-5">
+          @if (hasUnsavedKeyboard()) {
+            <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3.5 py-2">
+              Du hast ungespeicherte Änderungen an der Tastaturbelegung. Klicke auf „Belegung speichern“, um sie zu übernehmen.
+            </p>
+          }
+        </div>
+
+        <!-- Componenta Keyboard refolosită în mod interactiv -->
+        <app-keyboard
+          [mapping]="visualMapping()"
+          [homes]="homes()"
+          [showHintBanner]="false"
+          [interactive]="true"
+          (keyClicked)="onKeyboardKeyClicked($event)" />
+      </div>
+
+    }
+
+  </div>
+</div>
