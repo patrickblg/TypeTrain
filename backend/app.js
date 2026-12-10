@@ -33,10 +33,6 @@ const { DE_QWERTZ_KEYS, FINGER_META } = require('./data/keyboardLayout');
 const { suggestLayout, homesFor } = require('./services/layoutSuggester');
 const { generateLevel } = require('./services/levelGenerator');
 
-//TODO Where to do the process of a "Game" counting, just using one Char, checking etc ?
-
-//TODO all names have to be unique -> could also be used as ID (?)
-
 const getLevels = () => {
   return new Promise((resolve, reject) => {
     database.all('SELECT * FROM levels', (err, rows) => {
@@ -409,7 +405,6 @@ app.get('/api/nCompletedLevels/:userID', async (req, res) => {
 
 //get amount of tried (completed and not completed) attempts of the user in the last x days
 //for the progressbar protocol
-//TODO: Should it be unique per Id?
 app.get('/api/users/:userID/days/:nDays/nAttempts',  async(req, res) => {
   try {
     const nDays = Number(req.params.nDays);
@@ -440,7 +435,7 @@ app.get('/api/users/:userID/days/:nDays/nAttemptsCompleted',  async(req, res) =>
   }
 });
 
-//verification login != first login
+// get the userID
 app.get('/api/userData/:name', async(req, res) => {
   try {
     const userID = await getUserId(req.params.name);
@@ -451,7 +446,7 @@ app.get('/api/userData/:name', async(req, res) => {
   }
 });
 
-/**First login: Creates a new user
+/**Registration: Creates a new user
  * POST api/users
  * Request Body
  * {
