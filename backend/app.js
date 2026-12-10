@@ -255,7 +255,6 @@ const finishAttempt = async (attemptID) => {
   })
 }
 
-
 const addMistake = async (attemptID, string) => {
   // Get UserID of attempt
   const userID = await new Promise((resolve, reject) => {
@@ -273,7 +272,6 @@ const addMistake = async (attemptID, string) => {
         }
     );
   });
-
   // Add mistake or increase error count
   await new Promise((resolve, reject) => {
     database.run(
@@ -289,7 +287,6 @@ const addMistake = async (attemptID, string) => {
       }
     });
   });
-
   // Increase amount of mistakes
   return new Promise((resolve, reject) => {
     database.run(
@@ -306,6 +303,17 @@ const addMistake = async (attemptID, string) => {
   });
 };
 
+const getCommonMistakes = (userId) => {
+  return new Promise((resolve, reject) => {
+    database.all('SELECT errorKey FROM key_errors WHERE userID = ? ORDER BY errorCount DESC LIMIT 50', [userId], (err, rows) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve(rows);
+      }
+    });
+  })
+}
 
 const getTextSize = (userID) => {
   return new Promise((resolve, reject) => {
@@ -562,6 +570,18 @@ app.patch('/api/mistake/:attemptID/levelString/:string', async (req, res) => {
     res.status(500).json({ error: "Could not patch increased mistake" });
   }
 });
+
+// returns the 50 most common (highest value) mistakes of the user
+app.get('/api/mistakes/:userID', async (req, res) => {
+  try {
+    const mistakes = await getCommonMistakes(req.params.userID);
+    res.json({mistakes: mistakes});
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({error: 'Could not get the most common mistakes'});
+  }
+});
+
 //When an attempt is finished, time, stars, percentage is calculated, independent if it was completed or not
 app.patch('/api/finished/:attemptID', async (req, res) => {
   // calculates percentage, stars, time ...
