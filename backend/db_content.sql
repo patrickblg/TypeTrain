@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS attempts;
 DROP TABLE IF EXISTS level_types;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS levels;
+DROP TABLE IF EXISTS key_errors;
 
 CREATE TABLE IF NOT EXISTS levels
 (
@@ -81,6 +82,22 @@ CREATE TABLE IF NOT EXISTS attempts
 
     CHECK (isCompleted IN (0, 1)),
     CHECK (stars BETWEEN 0 AND 3)
+);
+
+CREATE TABLE IF NOT EXISTS key_errors
+(
+    userID     INTEGER NOT NULL,
+    errorKey   TEXT    NOT NULL,
+    errorCount INTEGER NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (userID, errorKey),
+    --this makes the combination of userId and errorKey unique.
+
+    FOREIGN KEY (userID)
+        REFERENCES users (userID)
+        ON DELETE CASCADE,
+
+    CHECK (errorCount >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS key_mappings

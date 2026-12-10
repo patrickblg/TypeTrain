@@ -255,33 +255,57 @@ const finishAttempt = async (attemptID) => {
   })
 }
 
-const addMistake = async (attemptID) => {
-  const result = new Promise((resolve, reject) => {
+
+const addMistake = async (attemptID, string) => {
+  // Get UserID of attempt
+  const userID = await new Promise((resolve, reject) => {
     database.get(
-        'SELECT nMistakes FROM attempts WHERE attemptID = ? ', [attemptID], (err, row) => {
+        'SELECT userID FROM attempts WHERE attemptID = ?',
+        [attemptID],
+        (err, row) => {
           if (err) {
             reject(err);
           } else if (!row) {
             reject(new Error("Attempt not found"));
           } else {
-            resolve(row);
+            resolve(row.userID);
           }
-        });
-  })
-  const data = await result;
-  const nMistakes = await data.nMistakes;
+        }
+    );
+  });
+
+  // Add mistake or increase error count
+  await new Promise((resolve, reject) => {
+    database.run(
+        `INSERT INTO key_errors (userID, errorKey, errorCount)
+        VALUES (?, ?, 1)
+        ON CONFLICT (userID, errorKey)
+        DO UPDATE SET errorCount = errorCount + 1`,
+        [userID, string], (err) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve();
+      }
+    });
+  });
+
+  // Increase amount of mistakes
   return new Promise((resolve, reject) => {
     database.run(
-        'UPDATE attempts SET nMistakes = ? WHERE attemptID = ?',
-        [nMistakes + 1, attemptID],
+        'UPDATE attempts SET nMistakes = nMistakes + 1 WHERE attemptID = ?',
+        [attemptID],
         function(err) {
           if (err) {
             reject(err);
           } else {
-            resolve(this.changes);      }
-        });
-  })
-}
+            resolve(this.changes);
+          }
+        }
+    );
+  });
+};
+
 
 const getTextSize = (userID) => {
   return new Promise((resolve, reject) => {
@@ -516,23 +540,28 @@ app.get('/api/completedLevel/:levelID/user/:userID', async (req, res) => {
   }
 })
 //When a mistake was made: increase the nMistakes
-app.patch('/api/mistake/:attemptID', async (req, res) => {
+//input-string: either the exact letter or the mistake or the string from the last space to the next space in the levelstring
+app.patch('/api/mistake/:attemptID/levelString/:string', async (req, res) => {
   try {
-    const changes = await addMistake(req.params.attemptID);
-    if (changes === 0) {
+    const mistake = await addMistake(
+        req.params.attemptID,
+        req.params.string
+    );
+
+    if (mistake === 0) {
       return res.status(404).json({ error: "Attempt not found" });
     }
 
     res.status(200).json({
-      message: "Mistakes successfully increased",
-      attemptID: req.params.attemptID
+      message: "Mistakes successfully added",
+      mistake: mistake
     });
+
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Could not patch increased mistake" });
   }
 });
-
 //When an attempt is finished, time, stars, percentage is calculated, independent if it was completed or not
 app.patch('/api/finished/:attemptID', async (req, res) => {
   // calculates percentage, stars, time ...
