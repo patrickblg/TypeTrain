@@ -733,6 +733,7 @@ app.patch('/api/isTimer/:userID', async (req, res) => {
 
 // ------------ keyboard -------------
 
+const ALL_KEY_IDS = DE_QWERTZ_KEYS.map(k => k.keyId);
 const MAIN_KEY_IDS = DE_QWERTZ_KEYS.filter(k => k.zone === 'main').map(k => k.keyId);
 
 // ------------ database helpers -------------
@@ -935,7 +936,7 @@ try {
       const fingerId = typeof value === 'string' ? value : value?.fingerId;
       const source = typeof value === 'string' ? 'manual' : (value?.source ?? 'manual');
 
-      if (!MAIN_KEY_IDS.includes(keyId)) return res.status(400).json({ error: `Unknown key: ${keyId}` });
+      if (!ALL_KEY_IDS.includes(keyId)) return res.status(400).json({ error: `Unknown key: ${keyId}` });
       if (!enabledIds.includes(fingerId)) return res.status(400).json({ error: `${keyId}: finger ${fingerId} is not enabled` });
       if (source !== 'manual' && source !== 'suggested') return res.status(400).json({ error: `${keyId}: invalid source` });
 
